@@ -1,143 +1,1240 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#4f46e5">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="English Quiz">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="format-detection" content="telephone=no">
-    <title>English Vocabulary Quiz</title>
-    <link rel="stylesheet" href="styles.css">
-    <style>
-        /* Final mobile hover state fix */
-        @media (max-width: 768px) and (pointer: coarse) {
-            .option:hover {
-                background-color: #f8f9fa !important;
-                transform: none !important;
-                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1) !important;
-            }
-            
-            .option.selected:hover,
-            .option.correct:hover,
-            .option.incorrect:hover {
-                transform: none !important;
-            }
-            
-            .btn:hover {
-                transform: none !important;
-            }
-        }
-        
-        /* Prevent text selection and callouts on mobile */
-        @media (pointer: coarse) {
-            .option {
-                -webkit-user-select: none !important;
-                -moz-user-select: none !important;
-                -ms-user-select: none !important;
-                user-select: none !important;
-                -webkit-touch-callout: none !important;
-                touch-action: manipulation !important;
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Em Chơi Liên Quân không ✨</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Be Vietnam Pro (tối ưu dấu tiếng Việt sắc nét) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gold-light: #fef08a;
+      --gold-main: #f59e0b;
+      --cyan-light: #bae6fd;
+      --cyan-main: #38bdf8;
+      --violet-main: #818cf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100svh;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: #040714;
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    /* Nền trời đêm vũ trụ & cực quang chuyển động */
+    .cosmic-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(139, 92, 246, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.10) 0%, transparent 50%),
+        linear-gradient(160deg, #040714 0%, #0e1633 52%, #1a0f2e 100%);
+    }
+
+    /* Dải cực quang mờ ảo phía sau */
+    .aurora-layer {
+      position: fixed;
+      inset: -20%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.55;
+      filter: blur(60px);
+      background:
+        radial-gradient(ellipse 55% 32% at 30% 30%, rgba(45, 212, 191, 0.22), transparent 70%),
+        radial-gradient(ellipse 50% 35% at 72% 40%, rgba(129, 140, 248, 0.24), transparent 70%),
+        radial-gradient(ellipse 45% 28% at 50% 70%, rgba(251, 191, 36, 0.14), transparent 70%);
+      animation: auroraDrift 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraDrift {
+      0% {
+        transform: translate3d(-3%, -2%, 0) rotate(-2deg) scale(1);
+      }
+      50% {
+        transform: translate3d(2%, 3%, 0) rotate(1.5deg) scale(1.06);
+      }
+      100% {
+        transform: translate3d(4%, -1%, 0) rotate(-1deg) scale(1.02);
+      }
+    }
+
+    /* Canvas hiệu ứng toàn màn hình */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* Thẻ kính trung tâm 3D Parallax phong cách Liên Quân */
+    .card-perspective {
+      perspective: 1100px;
+    }
+
+    .aov-glass-card {
+      position: relative;
+      background: linear-gradient(
+        145deg,
+        rgba(13, 21, 46, 0.66) 0%,
+        rgba(19, 16, 44, 0.58) 100%
+      );
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 1.75rem;
+      box-shadow:
+        0 25px 60px -15px rgba(2, 6, 23, 0.85),
+        0 0 40px rgba(56, 189, 248, 0.12),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, box-shadow 0.4s ease;
+    }
+
+    /* Viền phát sáng hoàng kim - xanh băng chuyển động */
+    .aov-glass-card::before {
+      content: "";
+      position: absolute;
+      inset: -1.5px;
+      border-radius: 1.82rem;
+      padding: 1.5px;
+      background: linear-gradient(
+        125deg,
+        rgba(253, 224, 71, 0.75),
+        rgba(56, 189, 248, 0.65),
+        rgba(167, 139, 250, 0.55),
+        rgba(251, 191, 36, 0.8)
+      );
+      background-size: 250% 250%;
+      animation: borderShimmer 6s linear infinite;
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    @keyframes borderShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Tiêu đề chính ánh kim hoàng gia - xanh băng lấp lánh */
+    .hero-title {
+      background: linear-gradient(
+        105deg,
+        #fef08a 0%,
+        #f59e0b 22%,
+        #ffffff 48%,
+        #7dd3fc 74%,
+        #fde68a 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textShimmer 5s ease-in-out infinite, floatSlow 4.5s ease-in-out infinite;
+      filter: drop-shadow(0 4px 22px rgba(251, 191, 36, 0.25))
+              drop-shadow(0 0 18px rgba(56, 189, 248, 0.22));
+    }
+
+    @keyframes textShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Nút chính: Vào game luôn! */
+    .btn-primary-aov {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 35%, #38bdf8 100%);
+      background-size: 180% 180%;
+      color: #060b19;
+      font-weight: 700;
+      box-shadow:
+        0 10px 28px -6px rgba(245, 158, 11, 0.5),
+        0 0 20px rgba(56, 189, 248, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.3s ease,
+                  background-position 0.4s ease;
+    }
+
+    .btn-primary-aov:hover {
+      background-position: 100% 50%;
+      box-shadow:
+        0 14px 34px -4px rgba(251, 191, 36, 0.65),
+        0 0 28px rgba(56, 189, 248, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    }
+
+    /* Vệt sáng lướt qua nút chính */
+    .btn-primary-aov::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 45%;
+      height: 200%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.65) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(25deg);
+      animation: btnShine 3.6s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes btnShine {
+      0%, 65% { left: -60%; }
+      100% { left: 140%; }
+    }
+
+    /* Hiệu ứng nổi tim/sao khi chốt kèo */
+    .floating-emblem {
+      position: fixed;
+      pointer-events: none;
+      z-index: 30;
+      font-size: 1.4rem;
+      animation: floatUpFade 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatUpFade {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.5);
+      }
+      20% {
+        opacity: 1;
+        transform: translate3d(0, -10px, 0) scale(1.15);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--dx, 0px), -140px, 0) scale(0.9) rotate(var(--rot, 15deg));
+      }
+    }
+
+    /* Hiệu ứng chuyển đổi nội dung thẻ */
+    .fade-scale-in {
+      animation: fadeScaleIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeScaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.94) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>English Vocabulary Quiz</h1>
-            <p>Test your knowledge of English vocabulary TN2-U1-Lesson 4</p>
-        </header>
-        
-        <div class="quiz-container">
-            <div id="retryIndicator" class="retry-mode" style="display: none;">
-                🔄 Retry Mode: Practice your incorrect answers
-            </div>
-            
-            <div class="progress-bar">
-                <div class="progress" id="progress"></div>
-            </div>
-            
-            <div class="question-counter">
-                <span id="questionNumber">1</span> / <span id="totalQuestions">20</span>
-            </div>
-            
-            <div class="question-box">
-                <h2 id="question">Loading question...</h2>
-                <button id="speakBtn" class="speak-btn" title="Listen to pronunciation">
-                    🔊 Listen
-                </button>
-                <div class="options">
-                    <button class="option" id="option1">Option 1</button>
-                    <button class="option" id="option2">Option 2</button>
-                    <button class="option" id="option3">Option 3</button>
-                    <button class="option" id="option4">Option 4</button>
-                </div>
-            </div>
-            
-            <div class="controls">
-                <button id="prevBtn" class="control-btn" disabled>Previous</button>
-                <button id="resetBtn" class="control-btn reset-btn">🔄 Reset Quiz</button>
-                <button id="nextBtn" class="control-btn">Next</button>
-                <button id="submitBtn" class="control-btn submit-btn" style="display: none;">Submit Quiz</button>
-            </div>
-            
-            <div class="feedback" id="feedback"></div>
-        </div>
-        
-        <div class="results" id="results" style="display: none;">
-            <h2>Quiz Results</h2>
-            <div class="score-display">
-                <div class="score-circle">
-                    <span id="scorePercentage">0%</span>
-                </div>
-                <p>You scored <span id="correctAnswers">0</span> out of <span id="totalScore">20</span></p>
-            </div>
-            
-            <!-- Statistics Section -->
-            <div class="statistics" id="statistics">
-                <h3>📊 Detailed Statistics</h3>
-                <div class="stats-grid">
-                    <div class="stat-item">
-                        <span class="stat-number" id="correctCount">0</span>
-                        <span class="stat-label">Correct</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-number" id="wrongCount">0</span>
-                        <span class="stat-label">Incorrect</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-number" id="accuracyRate">0%</span>
-                        <span class="stat-label">Accuracy</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-number" id="timeSpent">0:00</span>
-                        <span class="stat-label">Time</span>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Wrong Answers Section -->
-            <div class="wrong-answers-section" id="wrongAnswersSection" style="display: none;">
-                <h3>❌ Questions You Got Wrong</h3>
-                <p class="retry-suggestion">📝 You should review these questions:</p>
-                <div class="wrong-answers-list" id="wrongAnswersList"></div>
-                <button id="retryWrongBtn" class="control-btn retry-wrong-btn">
-                    🔄 Practice Wrong Answers Only
-                </button>
-            </div>
-            
-            <div class="result-details" id="resultDetails"></div>
-            
-            <div class="action-buttons">
-                <button id="restartBtn" class="control-btn">🔄 Restart Quiz</button>
-                <button id="reviewBtn" class="control-btn review-btn">📖 Review All Questions</button>
-            </div>
-        </div>
+  <!-- Lớp nền bầu trời đêm & cực quang -->
+  <div class="cosmic-bg"></div>
+  <div class="aurora-layer"></div>
+
+  <!-- Canvas vẽ sao trời, tuyết rơi đa tầng & pháo hoa vật lý -->
+  <canvas id="fxCanvas" aria-label="Hiệu ứng tuyết rơi và pháo hoa"></canvas>
+
+  <!-- Thanh điều khiển nổi tinh gọn ở góc trên bên phải -->
+  <header class="ui-interactive fixed top-3 right-3 sm:top-5 sm:right-5 z-30 max-w-[calc(100vw-1.5rem)]">
+    <div class="flex items-center gap-1 sm:gap-1.5 p-1.5 rounded-full bg-slate-900/65 backdrop-blur-md border border-white/15 shadow-lg shadow-black/40 text-xs sm:text-sm">
+      <button
+        type="button"
+        data-mode="both"
+        class="mode-btn px-2.5 sm:px-3.5 py-1.5 rounded-full font-medium transition-all duration-200 bg-gradient-to-r from-amber-400/90 to-sky-400/90 text-slate-950 shadow-sm"
+      >
+        <span class="sm:hidden">Cả hai ✨</span>
+        <span class="hidden sm:inline">Cả hai (Tuyết &amp; Pháo hoa)</span>
+      </button>
+
+      <button
+        type="button"
+        data-mode="snow"
+        class="mode-btn px-2.5 sm:px-3 py-1.5 rounded-full font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all duration-200"
+      >
+        ❄️ Tuyết rơi
+      </button>
+
+      <button
+        type="button"
+        data-mode="fireworks"
+        class="mode-btn px-2.5 sm:px-3 py-1.5 rounded-full font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all duration-200"
+      >
+        🎆 Pháo hoa
+      </button>
+
+      <span class="h-4 w-px bg-white/15 mx-0.5"></span>
+
+      <button
+        type="button"
+        id="quickFireworkBtn"
+        title="Bắn một loạt pháo hoa ngay!"
+        class="px-2.5 sm:px-3.5 py-1.5 rounded-full font-semibold text-amber-300 hover:text-amber-200 bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/30 active:scale-95 transition-all duration-200 whitespace-nowrap"
+      >
+        Bắn pháo hoa
+      </button>
     </div>
-    
-    <script src="script.js"></script>
+  </header>
+
+  <!-- Khu vực trung tâm chứa thẻ kính 3D -->
+  <main class="relative z-10 min-h-[100svh] w-full flex flex-col items-center justify-center px-4 py-16 pointer-events-none">
+    <div class="card-perspective w-full max-w-xl pointer-events-auto ui-interactive">
+      <section id="tiltCard" class="aov-glass-card px-6 py-9 sm:px-11 sm:py-12 text-center">
+
+        <!-- Họa tiết góc phong cách Huy Hiệu Liên Quân -->
+        <svg class="absolute top-3.5 left-3.5 w-6 h-6 text-amber-300/50 pointer-events-none" viewBox="0 0 24 24" fill="none">
+          <path d="M2 12V4C2 2.89543 2.89543 2 4 2H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="5" cy="5" r="1.5" fill="currentColor"/>
+        </svg>
+        <svg class="absolute top-3.5 right-3.5 w-6 h-6 text-sky-300/50 pointer-events-none" viewBox="0 0 24 24" fill="none">
+          <path d="M22 12V4C22 2.89543 21.1046 2 20 2H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="19" cy="5" r="1.5" fill="currentColor"/>
+        </svg>
+        <svg class="absolute bottom-3.5 left-3.5 w-6 h-6 text-sky-300/50 pointer-events-none" viewBox="0 0 24 24" fill="none">
+          <path d="M2 12V20C2 21.1046 2.89543 22 4 22H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="5" cy="19" r="1.5" fill="currentColor"/>
+        </svg>
+        <svg class="absolute bottom-3.5 right-3.5 w-6 h-6 text-amber-300/50 pointer-events-none" viewBox="0 0 24 24" fill="none">
+          <path d="M22 12V20C22 21.1046 21.1046 22 20 22H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="19" cy="19" r="1.5" fill="currentColor"/>
+        </svg>
+
+        <!-- Trạng thái 1: Lời mời vào sảnh -->
+        <div id="inviteState" class="space-y-6">
+          <!-- Huy hiệu trang trí phía trên -->
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-amber-300/25 text-amber-200/90 text-xs sm:text-sm font-medium tracking-wide shadow-inner">
+            <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/>
+            </svg>
+            <span>SẢNH CHỜ ĐÃ SẴN SÀNG</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+          </div>
+
+          <!-- Tiêu đề chính H1 -->
+          <div class="space-y-3">
+            <h1 class="hero-title text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+              Em Chơi Liên Quân không
+            </h1>
+            <p class="text-slate-200/90 text-base sm:text-lg font-normal">
+              Lên đồ vào sảnh làm vài ván nhé? ✨
+            </p>
+          </div>
+
+          <!-- Đường phân cách ánh sáng tinh tế -->
+          <div class="flex items-center justify-center gap-3 py-1">
+            <span class="h-px w-16 sm:w-24 bg-gradient-to-r from-transparent via-amber-300/50 to-transparent"></span>
+            <svg class="w-4 h-4 text-sky-300/80" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+            </svg>
+            <span class="h-px w-16 sm:w-24 bg-gradient-to-r from-transparent via-sky-300/50 to-transparent"></span>
+          </div>
+
+          <!-- Khu vực 2 nút tương tác -->
+          <div class="pt-1 flex flex-wrap items-center justify-center gap-4 min-h-[3.75rem]">
+            <button
+              type="button"
+              id="acceptBtn"
+              class="btn-primary-aov px-6 sm:px-8 py-3.5 rounded-2xl text-base sm:text-lg tracking-wide cursor-pointer active:scale-95"
+            >
+              Vào game luôn! 🎮
+            </button>
+
+            <button
+              type="button"
+              id="dodgeBtn"
+              class="px-5 sm:px-6 py-3.5 rounded-2xl text-sm sm:text-base font-medium text-slate-200 bg-white/8 hover:bg-white/14 border border-white/15 backdrop-blur-md shadow-md transition-colors duration-200 cursor-pointer"
+            >
+              Để sau nha 🙈
+            </button>
+          </div>
+
+          <!-- Gợi ý nhỏ tương tác nền -->
+          <p class="text-xs text-slate-400/85 pt-1">
+            Mẹo: Chạm vào bất kỳ đâu trên bầu trời đêm để bắn pháo hoa ✨
+          </p>
+        </div>
+
+        <!-- Trạng thái 2: Chốt kèo thành công -->
+        <div id="celebrateState" class="hidden space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400/20 to-sky-400/20 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-semibold tracking-wide">
+            <span>🏆 KÈO ĐÃ CHỐT • CHUỖI THẮNG BẮT ĐẦU</span>
+          </div>
+
+          <div class="space-y-3">
+            <h2 class="hero-title text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+              Chốt kèo! Vào sảnh chờ nhé 🏆🔥
+            </h2>
+            <p class="text-slate-200 text-base sm:text-lg">
+              Bật mic lên sẵn sàng gánh team cùng nhau thôi nào! 💙✨
+            </p>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              id="replayFinaleBtn"
+              class="btn-primary-aov px-6 py-3 rounded-2xl text-sm sm:text-base cursor-pointer active:scale-95"
+            >
+              🎆 Bắn thêm pháo hoa
+            </button>
+            <button
+              type="button"
+              id="resetBtn"
+              class="px-5 py-3 rounded-2xl text-sm font-medium text-slate-300 hover:text-white bg-white/8 hover:bg-white/15 border border-white/15 transition-all cursor-pointer"
+            >
+              ↺ Quay lại
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Bong bóng thoại thuyết phục dễ thương khi nút "Để sau nha" né tránh -->
+  <div
+    id="persuadeTooltip"
+    class="fixed z-40 pointer-events-none opacity-0 transition-all duration-300 transform -translate-x-1/2 -translate-y-full px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-amber-300/45 text-amber-200 text-xs sm:text-sm font-medium shadow-xl whitespace-nowrap"
+  >
+    Nhường bùa xanh luôn nè! 💙
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * ENGINE HIỆU ỨNG TRỜI ĐÊM: TUYẾT RƠI 3 TẦNG & PHÁO HOA VẬT LÝ HIGH-FPS
+     * =========================================================================
+     */
+    (function () {
+      const canvas = document.getElementById('fxCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // Trạng thái điều khiển chế độ: 'both' | 'snow' | 'fireworks'
+      let currentMode = 'both';
+
+      // Kích thước màn hình & DPR
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Tọa độ chuột / cảm ứng để tạo gió nhẹ cho tuyết
+      let pointerX = width * 0.5;
+      let pointerY = height * 0.5;
+      let smoothWind = 0;
+
+      // Mảng lưu trữ các đối tượng đồ họa
+      let stars = [];
+      let snowflakes = [];
+      let rockets = [];
+      let particles = [];
+      let skyFlashes = [];
+      let clickRipples = [];
+
+      // Giới hạn số hạt pháo hoa tối đa để đảm bảo luôn mượt 60FPS
+      const MAX_PARTICLES = 1500;
+
+      // Bảng màu pháo hoa rực rỡ phong cách Hoàng Kim - Cực Quang
+      const PALETTES = [
+        ['#fde047', '#f59e0b', '#fef9c3'], // Vàng Hoàng Kim
+        ['#38bdf8', '#7dd3fc', '#e0f2fe'], // Xanh Băng Giá
+        ['#f472b6', '#e879f9', '#fbcfe8'], // Hồng Ngọc & Tím Huyền Bí
+        ['#34d399', '#6ee7b7', '#fde047'], // Lục Bảo & Vàng Kim
+        ['#818cf8', '#c084fc', '#38bdf8'], // Tím Vũ Trụ & Xanh Lam
+        ['#fb7185', '#fda4af', '#fef08a']  // Đỏ Hoa Đăng & Vàng Nhạt
+      ];
+
+      /**
+       * Cập nhật kích thước Canvas chuẩn Retina / Mobile
+       */
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        initStars();
+        initSnowflakes();
+      }
+
+      /**
+       * Khởi tạo các ngôi sao lấp lánh nền trời đêm
+       */
+      function initStars() {
+        const starCount = Math.min(130, Math.floor((width * height) / 11000));
+        stars = [];
+        for (let i = 0; i < starCount; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height * 0.85,
+            radius: Math.random() * 1.4 + 0.4,
+            baseAlpha: Math.random() * 0.6 + 0.25,
+            twinkleSpeed: Math.random() * 0.03 + 0.01,
+            phase: Math.random() * Math.PI * 2,
+            tint: Math.random() > 0.75 ? '#fde68a' : (Math.random() > 0.5 ? '#bae6fd' : '#ffffff')
+          });
+        }
+      }
+
+      /**
+       * Khởi tạo 3 lớp tuyết rơi có chiều sâu (Xa - Trung - Bokeh Gần)
+       */
+      function initSnowflakes() {
+        const areaFactor = Math.min(1.4, Math.max(0.65, (width * height) / 1200000));
+        const farCount = Math.floor(105 * areaFactor);
+        const midCount = Math.floor(70 * areaFactor);
+        const nearCount = Math.floor(22 * areaFactor);
+
+        snowflakes = [];
+
+        // Lớp 1: Tuyết ở xa (nhỏ, sắc nét, rơi chậm)
+        for (let i = 0; i < farCount; i++) {
+          snowflakes.push(createSnowflake(1, true));
+        }
+        // Lớp 2: Tuyết tầm trung (lắc lư theo gió)
+        for (let i = 0; i < midCount; i++) {
+          snowflakes.push(createSnowflake(2, true));
+        }
+        // Lớp 3: Tuyết Bokeh tiền cảnh (lớn, mờ ảo phát sáng nhẹ)
+        for (let i = 0; i < nearCount; i++) {
+          snowflakes.push(createSnowflake(3, true));
+        }
+      }
+
+      function createSnowflake(layer, randomY) {
+        let radius, speedY, alpha, windFactor, swayAmp;
+        if (layer === 1) {
+          radius = Math.random() * 1.2 + 0.7;
+          speedY = Math.random() * 0.55 + 0.35;
+          alpha = Math.random() * 0.4 + 0.25;
+          windFactor = 0.25;
+          swayAmp = 0.35;
+        } else if (layer === 2) {
+          radius = Math.random() * 1.8 + 1.8;
+          speedY = Math.random() * 0.95 + 0.65;
+          alpha = Math.random() * 0.45 + 0.45;
+          windFactor = 0.65;
+          swayAmp = 0.9;
+        } else {
+          radius = Math.random() * 5.5 + 5.5;
+          speedY = Math.random() * 1.3 + 0.9;
+          alpha = Math.random() * 0.22 + 0.14;
+          windFactor = 1.25;
+          swayAmp = 1.6;
+        }
+
+        return {
+          layer,
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -20,
+          radius,
+          speedY,
+          alpha,
+          windFactor,
+          swayAmp,
+          swayFreq: Math.random() * 0.02 + 0.008,
+          phase: Math.random() * Math.PI * 2
+        };
+      }
+
+      /**
+       * Lớp Tên Lửa Pháo Hoa (Rocket)
+       */
+      class Rocket {
+        constructor(startX, targetX, targetY, forcedPattern = null) {
+          this.x = startX;
+          this.y = height + 10;
+          this.targetX = targetX;
+          this.targetY = targetY;
+          this.forcedPattern = forcedPattern;
+
+          const dx = targetX - this.x;
+          const dy = targetY - this.y;
+          const distance = Math.hypot(dx, dy);
+          const speed = Math.max(9.5, Math.min(15.5, distance * 0.024));
+          const angle = Math.atan2(dy, dx);
+
+          this.vx = Math.cos(angle) * speed;
+          this.vy = Math.sin(angle) * speed;
+          this.trail = [];
+          this.palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+          this.exploded = false;
+        }
+
+        update() {
+          this.trail.push({ x: this.x, y: this.y, alpha: 1 });
+          if (this.trail.length > 12) {
+            this.trail.shift();
+          }
+
+          // Giảm tốc nhẹ theo lực cản không khí
+          this.vx *= 0.992;
+          this.vy *= 0.992;
+          this.x += this.vx;
+          this.y += this.vy;
+
+          // Rơi tàn lửa nhỏ dọc đường bay
+          if (Math.random() < 0.65 && particles.length < MAX_PARTICLES) {
+            particles.push(new SparkParticle(
+              this.x + (Math.random() - 0.5) * 3,
+              this.y + (Math.random() - 0.5) * 3,
+              (Math.random() - 0.5) * 1.2,
+              Math.random() * 1.5 + 0.5,
+              '#fde68a',
+              1.4,
+              0.94,
+              0.04,
+              0.045,
+              false
+            ));
+          }
+
+          // Kiểm tra đã tới điểm nổ hoặc bắt đầu rơi xuống
+          const distToTarget = Math.hypot(this.targetX - this.x, this.targetY - this.y);
+          if (distToTarget < 18 || this.vy >= -1.2) {
+            this.explode();
+            this.exploded = true;
+          }
+        }
+
+        draw() {
+          for (let i = 0; i < this.trail.length; i++) {
+            const point = this.trail[i];
+            const ratio = i / this.trail.length;
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, 1.2 + ratio * 1.6, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(254, 240, 138, ${ratio * 0.85})`;
+            ctx.fill();
+          }
+        }
+
+        explode() {
+          const patterns = ['chrysanthemum', 'willow', 'doubleRing', 'heart'];
+          const pattern = this.forcedPattern || patterns[Math.floor(Math.random() * patterns.length)];
+          const primaryColor = this.palette[0];
+          const secondaryColor = this.palette[1];
+          const highlightColor = this.palette[2];
+
+          // Hiệu ứng lóe sáng bầu trời khi pháo nổ
+          skyFlashes.push({
+            x: this.x,
+            y: this.y,
+            radius: Math.min(width, height) * 0.34,
+            color: primaryColor,
+            alpha: 0.24
+          });
+
+          if (pattern === 'heart') {
+            // Pháo hoa hình trái tim lãng mạn
+            const count = 68;
+            for (let i = 0; i < count; i++) {
+              if (particles.length >= MAX_PARTICLES) break;
+              const t = (Math.PI * 2 * i) / count;
+              const hx = 16 * Math.pow(Math.sin(t), 3);
+              const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+              const scale = 0.24 + Math.random() * 0.03;
+              const color = i % 3 === 0 ? highlightColor : (i % 2 === 0 ? '#f472b6' : primaryColor);
+              particles.push(new SparkParticle(
+                this.x,
+                this.y,
+                hx * scale,
+                hy * scale,
+                color,
+                2.5,
+                0.965,
+                0.032,
+                0.015,
+                true
+              ));
+            }
+          } else if (pattern === 'doubleRing') {
+            // Vòng tròn đồng tâm Hoàng Kim & Xanh Băng
+            const outerCount = 64;
+            const innerCount = 34;
+            for (let i = 0; i < outerCount; i++) {
+              if (particles.length >= MAX_PARTICLES) break;
+              const angle = (Math.PI * 2 * i) / outerCount + (Math.random() - 0.5) * 0.05;
+              const speed = 4.6 + Math.random() * 0.9;
+              particles.push(new SparkParticle(
+                this.x,
+                this.y,
+                Math.cos(angle) * speed,
+                Math.sin(angle) * speed,
+                primaryColor,
+                2.4,
+                0.968,
+                0.042,
+                0.016,
+                true
+              ));
+            }
+            for (let i = 0; i < innerCount; i++) {
+              if (particles.length >= MAX_PARTICLES) break;
+              const angle = (Math.PI * 2 * i) / innerCount;
+              const speed = 2.4 + Math.random() * 0.4;
+              particles.push(new SparkParticle(
+                this.x,
+                this.y,
+                Math.cos(angle) * speed,
+                Math.sin(angle) * speed,
+                secondaryColor,
+                2.1,
+                0.965,
+                0.038,
+                0.018,
+                false
+              ));
+            }
+          } else if (pattern === 'willow') {
+            // Pháo hoa liễu rủ lấp lánh như bụi sao
+            const count = 78;
+            for (let i = 0; i < count; i++) {
+              if (particles.length >= MAX_PARTICLES) break;
+              const angle = Math.random() * Math.PI * 2;
+              const speed = Math.random() * 5.2 + 1.2;
+              const color = Math.random() > 0.35 ? primaryColor : highlightColor;
+              particles.push(new SparkParticle(
+                this.x,
+                this.y,
+                Math.cos(angle) * speed,
+                Math.sin(angle) * speed,
+                color,
+                2.2,
+                0.955,
+                0.055,
+                0.012,
+                true
+              ));
+            }
+          } else {
+            // Pháo hoa Hoa Cúc cổ điển rực rỡ
+            const count = 82;
+            for (let i = 0; i < count; i++) {
+              if (particles.length >= MAX_PARTICLES) break;
+              const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.08;
+              const speed = Math.random() * 4.8 + 1.8;
+              const color = this.palette[i % this.palette.length];
+              particles.push(new SparkParticle(
+                this.x,
+                this.y,
+                Math.cos(angle) * speed,
+                Math.sin(angle) * speed,
+                color,
+                2.4,
+                0.968,
+                0.045,
+                0.016,
+                i % 4 === 0
+              ));
+            }
+          }
+        }
+      }
+
+      /**
+       * Lớp Hạt Tia Sáng Pháo Hoa (có vệt đuôi, trọng lực & lấp lánh)
+       */
+      class SparkParticle {
+        constructor(x, y, vx, vy, color, size, drag, gravity, decay, glitter) {
+          this.x = x;
+          this.y = y;
+          this.vx = vx;
+          this.vy = vy;
+          this.color = color;
+          this.size = size;
+          this.drag = drag;
+          this.gravity = gravity;
+          this.decay = decay;
+          this.glitter = glitter;
+          this.alpha = 1;
+          this.history = [{ x, y }];
+        }
+
+        update() {
+          this.history.push({ x: this.x, y: this.y });
+          if (this.history.length > 6) {
+            this.history.shift();
+          }
+
+          this.vx *= this.drag;
+          this.vy *= this.drag;
+          this.vy += this.gravity;
+          this.x += this.vx;
+          this.y += this.vy;
+          this.alpha -= this.decay;
+        }
+
+        draw() {
+          if (this.alpha <= 0) return;
+
+          // Hiệu ứng nhấp nháy kim tuyến
+          const twinkle = this.glitter && Math.random() > 0.45 ? 0.35 : 1;
+          const drawAlpha = Math.max(0, this.alpha * twinkle);
+
+          if (this.history.length > 1) {
+            ctx.beginPath();
+            ctx.moveTo(this.history[0].x, this.history[0].y);
+            for (let i = 1; i < this.history.length; i++) {
+              ctx.lineTo(this.history[i].x, this.history[i].y);
+            }
+            ctx.strokeStyle = this.color;
+            ctx.globalAlpha = drawAlpha * 0.7;
+            ctx.lineWidth = this.size * 0.85;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.globalAlpha = drawAlpha;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      /**
+       * Bắn một quả pháo hoa tới tọa độ chỉ định
+       */
+      function launchFirework(targetX, targetY, forcedPattern = null) {
+        const startX = width * 0.5 + (Math.random() - 0.5) * (width * 0.55);
+        rockets.push(new Rocket(startX, targetX, targetY, forcedPattern));
+      }
+
+      /**
+       * Bắn một loạt pháo hoa ngẫu nhiên đẹp mắt
+       */
+      function launchSalvo(count = 3, includeHeart = false) {
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => {
+            const tx = width * (0.16 + Math.random() * 0.68);
+            const ty = height * (0.14 + Math.random() * 0.36);
+            const pattern = (includeHeart && i === Math.floor(count / 2)) ? 'heart' : null;
+            launchFirework(tx, ty, pattern);
+          }, i * 240);
+        }
+      }
+
+      /**
+       * Màn trình diễn Đại Tiệc Pháo Hoa khi người dùng chốt kèo!
+       */
+      function triggerGrandFinale() {
+        // Đảm bảo bật pháo hoa nếu đang ở chế độ chỉ tuyết
+        if (currentMode === 'snow') {
+          setEffectMode('both');
+        }
+
+        const waves = [
+          { delay: 0, count: 4, heart: true },
+          { delay: 750, count: 5, heart: false },
+          { delay: 1600, count: 5, heart: true }
+        ];
+
+        waves.forEach(wave => {
+          setTimeout(() => {
+            for (let i = 0; i < wave.count; i++) {
+              setTimeout(() => {
+                const tx = width * (0.12 + Math.random() * 0.76);
+                const ty = height * (0.12 + Math.random() * 0.38);
+                const pattern = (wave.heart && i === 1) ? 'heart' : null;
+                launchFirework(tx, ty, pattern);
+              }, i * 160);
+            }
+          }, wave.delay);
+        });
+      }
+
+      /**
+       * Vòng lặp Render chính (60-120 FPS)
+       */
+      let lastAutoFireworkTime = 0;
+      let frameTime = 0;
+
+      function animate(timestamp) {
+        frameTime += 1;
+        ctx.clearRect(0, 0, width, height);
+
+        // 1. Vẽ ánh chớp bầu trời khi pháo hoa nổ
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = skyFlashes.length - 1; i >= 0; i--) {
+          const flash = skyFlashes[i];
+          const grad = ctx.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, flash.radius);
+          grad.addColorStop(0, flash.color);
+          grad.addColorStop(1, 'transparent');
+          ctx.globalAlpha = flash.alpha;
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(flash.x, flash.y, flash.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          flash.alpha -= 0.012;
+          if (flash.alpha <= 0) {
+            skyFlashes.splice(i, 1);
+          }
+        }
+        ctx.restore();
+
+        // 2. Vẽ các ngôi sao lấp lánh
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const alpha = s.baseAlpha + Math.sin(frameTime * s.twinkleSpeed + s.phase) * 0.25;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+          ctx.fillStyle = s.tint;
+          ctx.globalAlpha = Math.max(0.08, Math.min(1, alpha));
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 3. Cập nhật & Vẽ Tuyết Rơi Đa Tầng (nếu chế độ 'both' hoặc 'snow')
+        if (currentMode === 'both' || currentMode === 'snow') {
+          const targetWind = ((pointerX - width * 0.5) / (width * 0.5)) * 1.45;
+          smoothWind += (targetWind - smoothWind) * 0.04;
+
+          for (let i = 0; i < snowflakes.length; i++) {
+            const flake = snowflakes[i];
+            flake.y += flake.speedY;
+            flake.x += Math.sin(frameTime * flake.swayFreq + flake.phase) * flake.swayAmp + smoothWind * flake.windFactor;
+
+            // Tái sinh bông tuyết khi rơi ra ngoài khung hình
+            if (flake.y > height + 20) {
+              Object.assign(flake, createSnowflake(flake.layer, false));
+            }
+            if (flake.x > width + 25) flake.x = -20;
+            if (flake.x < -25) flake.x = width + 20;
+
+            if (flake.layer === 3) {
+              // Bông tuyết Bokeh tiền cảnh phát sáng mềm
+              const grad = ctx.createRadialGradient(flake.x, flake.y, 0, flake.x, flake.y, flake.radius);
+              grad.addColorStop(0, `rgba(224, 242, 254, ${flake.alpha})`);
+              grad.addColorStop(0.6, `rgba(186, 230, 253, ${flake.alpha * 0.45})`);
+              grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              // Bông tuyết lớp xa & trung
+              ctx.beginPath();
+              ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(241, 245, 249, ${flake.alpha})`;
+              ctx.fill();
+            }
+          }
+        }
+
+        // 4. Tự động bắn pháo hoa định kỳ (nếu chế độ 'both' hoặc 'fireworks')
+        if (currentMode === 'both' || currentMode === 'fireworks') {
+          if (timestamp - lastAutoFireworkTime > 1750) {
+            lastAutoFireworkTime = timestamp;
+            const tx = width * (0.15 + Math.random() * 0.7);
+            const ty = height * (0.14 + Math.random() * 0.36);
+            launchFirework(tx, ty);
+          }
+        }
+
+        // 5. Cập nhật & Vẽ Tên Lửa + Hạt Pháo Hoa
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.update();
+          r.draw();
+          if (r.exploded) {
+            rockets.splice(i, 1);
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.update();
+          p.draw();
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+          }
+        }
+
+        // 6. Vòng gợn sóng tại điểm người dùng chạm/click bắn pháo hoa
+        for (let i = clickRipples.length - 1; i >= 0; i--) {
+          const rip = clickRipples[i];
+          ctx.beginPath();
+          ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(253, 224, 71, ${rip.alpha})`;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          rip.radius += 2.2;
+          rip.alpha -= 0.03;
+          if (rip.alpha <= 0) {
+            clickRipples.splice(i, 1);
+          }
+        }
+
+        ctx.restore();
+
+        requestAnimationFrame(animate);
+      }
+
+      /**
+       * =========================================================================
+       * TƯƠNG TÁC UI: CHUYỂN CHẾ ĐỘ, THẺ 3D PARALLAX & NÚT BẤM VUI NHỘN
+       * =========================================================================
+       */
+      const modeButtons = document.querySelectorAll('.mode-btn');
+      const quickFireworkBtn = document.getElementById('quickFireworkBtn');
+      const tiltCard = document.getElementById('tiltCard');
+      const acceptBtn = document.getElementById('acceptBtn');
+      const dodgeBtn = document.getElementById('dodgeBtn');
+      const persuadeTooltip = document.getElementById('persuadeTooltip');
+      const inviteState = document.getElementById('inviteState');
+      const celebrateState = document.getElementById('celebrateState');
+      const replayFinaleBtn = document.getElementById('replayFinaleBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      function setEffectMode(mode) {
+        currentMode = mode;
+        modeButtons.forEach(btn => {
+          const isActive = btn.dataset.mode === mode;
+          if (isActive) {
+            btn.className = 'mode-btn px-2.5 sm:px-3.5 py-1.5 rounded-full font-medium transition-all duration-200 bg-gradient-to-r from-amber-400/90 to-sky-400/90 text-slate-950 shadow-sm';
+          } else {
+            btn.className = 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-full font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all duration-200';
+          }
+        });
+
+        if (mode === 'fireworks' || mode === 'both') {
+          launchSalvo(2, false);
+        }
+      }
+
+      modeButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setEffectMode(btn.dataset.mode);
+        });
+      });
+
+      quickFireworkBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentMode === 'snow') {
+          setEffectMode('both');
+        }
+        launchSalvo(4, true);
+      });
+
+      // Chạm hoặc nhấp vào bầu trời để bắn pháo hoa ngay tại vị trí đó
+      canvas.addEventListener('pointerdown', (e) => {
+        const x = e.clientX;
+        const y = e.clientY;
+        pointerX = x;
+        pointerY = y;
+
+        clickRipples.push({ x, y, radius: 4, alpha: 0.85 });
+        launchFirework(x, y, Math.random() > 0.72 ? 'heart' : null);
+      });
+
+      // Theo dõi di chuyển chuột để tạo gió cho tuyết & nghiêng 3D thẻ trung tâm
+      window.addEventListener('pointermove', (e) => {
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+
+        if (e.pointerType === 'mouse') {
+          const rect = tiltCard.getBoundingClientRect();
+          const cardCenterX = rect.left + rect.width * 0.5;
+          const cardCenterY = rect.top + rect.height * 0.5;
+          const deltaX = (e.clientX - cardCenterX) / (width * 0.5);
+          const deltaY = (e.clientY - cardCenterY) / (height * 0.5);
+
+          const rotateY = Math.max(-8, Math.min(8, deltaX * 7));
+          const rotateX = Math.max(-8, Math.min(8, -deltaY * 7));
+          tiltCard.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        }
+      });
+
+      window.addEventListener('pointerleave', () => {
+        tiltCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+
+      // Logic nút "Để sau nha 🙈" né tránh tinh nghịch
+      const PERSUASION_LINES = [
+        'Nhường bùa xanh luôn nè! 💙',
+        'Đang chuỗi thắng đó, vào lẹ! 🔥',
+        'Bấm nhầm nút rồi kìa 😆',
+        'Không thoát được đâu~ ✨',
+        'Kéo rank chung một ván thui mà 🏆',
+        'Bao gánh từ đầu tới cuối luôn! 🛡️',
+        'Nút bên kia phát sáng đẹp hơn kìa 👀'
+      ];
+
+      let dodgeCount = 0;
+      let tooltipTimeout = null;
+
+      function dodgeButtonAction(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+
+        dodgeCount++;
+
+        // Phóng to dần nút chính "Vào game luôn!"
+        const nextScale = Math.min(1.28, 1 + dodgeCount * 0.045);
+        acceptBtn.style.transform = `scale(${nextScale.toFixed(3)})`;
+
+        // Chuyển nút né tránh sang vị trí cố định trong vùng an toàn của màn hình
+        const btnRect = dodgeBtn.getBoundingClientRect();
+        const padX = 24;
+        const padTop = 76; // Tránh thanh điều khiển góc trên
+        const padBottom = 32;
+
+        const maxLeft = Math.max(padX, width - btnRect.width - padX);
+        const maxTop = Math.max(padTop, height - btnRect.height - padBottom);
+
+        let newLeft, newTop;
+        let attempts = 0;
+        do {
+          newLeft = padX + Math.random() * (maxLeft - padX);
+          newTop = padTop + Math.random() * (maxTop - padTop);
+          attempts++;
+        } while (
+          Math.hypot(newLeft - btnRect.left, newTop - btnRect.top) < 110 &&
+          attempts < 12
+        );
+
+        dodgeBtn.style.position = 'fixed';
+        dodgeBtn.style.left = `${Math.round(newLeft)}px`;
+        dodgeBtn.style.top = `${Math.round(newTop)}px`;
+        dodgeBtn.style.zIndex = '35';
+        dodgeBtn.style.transition = 'left 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)';
+
+        // Hiển thị bong bóng thuyết phục ngay phía trên vị trí mới của nút
+        const line = PERSUASION_LINES[(dodgeCount - 1) % PERSUASION_LINES.length];
+        persuadeTooltip.textContent = line;
+        const tooltipX = Math.max(115, Math.min(width - 115, newLeft + btnRect.width * 0.5));
+        const tooltipY = Math.max(64, newTop - 10);
+
+        persuadeTooltip.style.left = `${Math.round(tooltipX)}px`;
+        persuadeTooltip.style.top = `${Math.round(tooltipY)}px`;
+        persuadeTooltip.style.opacity = '1';
+
+        clearTimeout(tooltipTimeout);
+        tooltipTimeout = setTimeout(() => {
+          persuadeTooltip.style.opacity = '0';
+        }, 2200);
+      }
+
+      dodgeBtn.addEventListener('mouseenter', dodgeButtonAction);
+      dodgeBtn.addEventListener('touchstart', dodgeButtonAction, { passive: false });
+      dodgeBtn.addEventListener('click', dodgeButtonAction);
+
+      // Tạo hiệu ứng tim & ngôi sao bay lên khi bấm "Vào game luôn!"
+      function spawnFloatingEmblems(originX, originY) {
+        const icons = ['💖', '✨', '🏆', '🔥', '💙', '⭐', '🎮'];
+        for (let i = 0; i < 16; i++) {
+          const el = document.createElement('span');
+          el.className = 'floating-emblem';
+          el.textContent = icons[i % icons.length];
+          el.style.left = `${originX + (Math.random() - 0.5) * 140}px`;
+          el.style.top = `${originY + (Math.random() - 0.5) * 40}px`;
+          el.style.setProperty('--dx', `${(Math.random() - 0.5) * 180}px`);
+          el.style.setProperty('--rot', `${(Math.random() - 0.5) * 50}deg`);
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1850);
+        }
+      }
+
+      // Xử lý sự kiện Chốt Kèo ("Vào game luôn! 🎮")
+      acceptBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = acceptBtn.getBoundingClientRect();
+        spawnFloatingEmblems(rect.left + rect.width * 0.5, rect.top);
+
+        // Ẩn nút né tránh & tooltip nếu đang nổi ngoài màn hình
+        dodgeBtn.style.display = 'none';
+        persuadeTooltip.style.opacity = '0';
+
+        // Chuyển sang màn hình chúc mừng chốt kèo
+        inviteState.classList.add('hidden');
+        celebrateState.classList.remove('hidden');
+        celebrateState.classList.add('fade-scale-in');
+
+        // Bắn đại tiệc pháo hoa!
+        triggerGrandFinale();
+      });
+
+      replayFinaleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = replayFinaleBtn.getBoundingClientRect();
+        spawnFloatingEmblems(rect.left + rect.width * 0.5, rect.top);
+        triggerGrandFinale();
+      });
+
+      resetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dodgeCount = 0;
+        acceptBtn.style.transform = 'scale(1)';
+        dodgeBtn.style.display = '';
+        dodgeBtn.style.position = '';
+        dodgeBtn.style.left = '';
+        dodgeBtn.style.top = '';
+        dodgeBtn.style.zIndex = '';
+
+        celebrateState.classList.add('hidden');
+        inviteState.classList.remove('hidden');
+        inviteState.classList.add('fade-scale-in');
+      });
+
+      // Khởi động toàn bộ hệ thống sau khi tải trang
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = function () {
+        resizeCanvas();
+        requestAnimationFrame(animate);
+        // Bắn 2 quả pháo hoa chào mừng nhẹ nhàng sau 0.6s
+        setTimeout(() => {
+          launchSalvo(2, true);
+        }, 600);
+      };
+    })();
+  </script>
 </body>
 </html>
